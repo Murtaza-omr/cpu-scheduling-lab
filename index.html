@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر جدولة المعالج | CPU Scheduling Lab — المبرمج مرتضى</title>
+<meta name="description" content="مختبر جدولة معالج حقيقي بالمتصفح: FCFS وSJF وSRTF والأولوية وRound Robin وMLFQ على عملياتك، مع مخطط Gantt متحرك ولوحة تحكم ومقارنة كاملة. A real in-browser CPU scheduling lab by Programmer Mortada.">
+<style>
+:root{--bg:#070b1d;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.13);--txt:#eef2ff;--mut:#9aa7c7;--acc:#22d3ee;--acc2:#a78bfa;--acc3:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 600px at 85% -10%,rgba(124,58,237,.35),transparent 60%),radial-gradient(900px 550px at 5% 0%,rgba(8,145,178,.32),transparent 55%),var(--bg);color:var(--txt);min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 90px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;animation:rise .6s ease both}
+.brand{display:flex;gap:14px;align-items:center;min-width:0}
+.logo{width:62px;height:62px;border-radius:18px;background:linear-gradient(145deg,rgba(34,211,238,.25),rgba(124,58,237,.3));border:1px solid var(--line);display:grid;place-items:center;flex:0 0 auto}
+.logo svg{width:42px;height:42px}
+h1{margin:0;font-size:clamp(21px,4.4vw,33px);line-height:1.25}
+.sub{color:var(--mut);font-size:14px;margin-top:3px;line-height:1.7}
+.credit{color:var(--acc);font-weight:800}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--txt);padding:10px 16px;border-radius:12px;cursor:pointer;font-size:14px;transition:transform .18s,background .18s,box-shadow .18s;font-family:inherit}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}
+.btn.primary{background:linear-gradient(135deg,#0e7490,#6d28d9);border-color:transparent;font-weight:800;box-shadow:0 8px 24px rgba(124,58,237,.35)}
+.btn.small{padding:7px 12px;font-size:13px;border-radius:10px}
+.btn.danger:hover{background:rgba(248,113,113,.2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:19px;margin-top:17px;backdrop-filter:blur(12px);box-shadow:0 18px 44px rgba(0,0,0,.32);animation:rise .6s ease both}
+.card h2{margin:0 0 6px;font-size:19px;display:flex;align-items:center;gap:9px}
+.card h3{margin:16px 0 8px;font-size:15.5px}
+.hint{color:var(--mut);font-size:13.5px;line-height:1.85;margin:4px 0 12px}
+.dash{border-color:rgba(34,211,238,.45);background:linear-gradient(160deg,rgba(8,145,178,.16),rgba(124,58,237,.13)),var(--card)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:11px;margin-top:13px}
+.kpi{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:16px;padding:13px 12px;text-align:center;transition:transform .2s,border-color .2s}
+.kpi:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.55)}
+.kpi .ic{font-size:21px;display:block}
+.kpi .v{font-size:23px;font-weight:900;margin:3px 0 1px;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mut);font-size:12px;line-height:1.55}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px}
+input,select,textarea{width:100%;background:rgba(0,0,0,.32);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:10px 12px;font-size:14.5px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 1 auto}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+.algos{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.algo{border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--mut);padding:10px 15px;border-radius:999px;cursor:pointer;font-size:13.5px;font-family:inherit;transition:all .2s}
+.algo:hover{transform:translateY(-2px);color:var(--txt)}
+.algo.on{background:linear-gradient(135deg,#0e7490,#6d28d9);color:#fff;font-weight:800;border-color:transparent;box-shadow:0 8px 22px rgba(124,58,237,.4)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{color:var(--mut);font-weight:700;font-size:12.5px}
+td input{padding:7px 8px;text-align:center;min-width:64px}
+td input.nm{min-width:78px;font-weight:800}
+tr.bestrow td{background:rgba(34,211,238,.13);box-shadow:inset 0 1px 0 rgba(34,211,238,.4),inset 0 -1px 0 rgba(34,211,238,.4)}
+.best{color:var(--acc3);font-weight:900}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-inline-end:5px}
+.ganttWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.gantt{display:flex;direction:ltr;height:64px;min-width:100%;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.3);margin-top:8px}
+.seg{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0b1026;font-weight:900;font-size:13px;min-width:0;overflow:hidden;transition:filter .2s,opacity .2s;border-inline-end:2px solid rgba(7,11,29,.65)}
+.seg small{font-weight:700;font-size:10.5px;opacity:.85}
+.seg.idle{background:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 8px,rgba(255,255,255,.03) 8px 16px);color:var(--mut)}
+.seg.cs{background:repeating-linear-gradient(-45deg,#475569 0 6px,#334155 6px 12px);color:#e2e8f0;font-size:10.5px}
+.seg.dim{opacity:.32}
+.seg.now{filter:brightness(1.3) saturate(1.25);box-shadow:inset 0 0 0 3px #fff}
+.axis{position:relative;direction:ltr;height:18px;color:var(--mut);font-size:11.5px;margin-top:5px;font-variant-numeric:tabular-nums}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+input[type=range]{padding:0;accent-color:#22d3ee}
+canvas{width:100%;height:185px;display:block}
+.log{max-height:165px;overflow:auto;font-size:12.5px;color:var(--mut);line-height:1.9;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut);line-height:1.8}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--mut);padding:9px 17px;border-radius:999px;cursor:pointer;font-size:14px;transition:all .2s;font-family:inherit}
+.tab.on{background:linear-gradient(135deg,#0e7490,#6d28d9);color:#fff;font-weight:700;border-color:transparent}
+.tab:hover{transform:translateY(-2px)}
+.pane{display:none}.pane.on{display:block;animation:rise .45s ease both}
+footer{color:var(--mut);text-align:center;font-size:13px;margin-top:26px;line-height:1.9}
+.pill{display:inline-block;background:rgba(52,211,153,.15);color:var(--acc3);border:1px solid rgba(52,211,153,.4);border-radius:99px;padding:2px 11px;font-size:12px;font-weight:700}
+.pill.warn{background:rgba(251,191,36,.13);color:var(--warn);border-color:rgba(251,191,36,.4)}
+.pill.bad{background:rgba(248,113,113,.13);color:var(--bad);border-color:rgba(248,113,113,.4)}
+.warnbox{border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);border-radius:13px;padding:11px 14px;font-size:13.5px;line-height:1.85;margin-top:11px}
+.err{color:var(--bad);font-size:13.5px;line-height:1.8;margin-top:9px;min-height:0}
+.queue{display:flex;gap:7px;flex-wrap:wrap;align-items:center;min-height:36px}
+.qchip{border:1px solid var(--line);border-radius:99px;padding:5px 13px;font-weight:800;font-size:13px;background:rgba(0,0,0,.3)}
+.switch{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--mut);cursor:pointer}
+.switch input{width:auto;accent-color:#22d3ee;transform:scale(1.25)}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 55%,#b91c1c);box-shadow:0 12px 32px rgba(239,68,68,.5);z-index:60;transition:transform .2s;animation:bob 3.2s ease-in-out infinite}
+#sabBtn:hover{transform:scale(1.09)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.eye{position:absolute;top:24px;width:15px;height:19px;background:#fff;border-radius:50%;overflow:hidden}
+.eye.l{inset-inline-start:14px}.eye.r{inset-inline-end:14px}
+.pupil{position:absolute;width:8px;height:8px;background:#111;border-radius:50%;top:5px;left:3.5px;transition:transform .08s linear}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100dvh - 130px));display:none;flex-direction:column;background:rgba(13,18,40,.96);border:1px solid rgba(239,68,68,.45);border-radius:20px;z-index:61;box-shadow:0 24px 60px rgba(0,0,0,.6);backdrop-filter:blur(14px);overflow:hidden}
+#sabPanel.open{display:flex;animation:pop .3s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+#sabHead{padding:14px 16px;background:linear-gradient(135deg,rgba(239,68,68,.35),rgba(124,58,237,.3));display:flex;justify-content:space-between;align-items:center}
+#sabMsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px;min-height:0}
+.msg{max-width:88%;padding:10px 13px;border-radius:15px;font-size:13.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;animation:rise .35s ease both}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,#0e7490,#6d28d9);border-end-end-radius:4px}
+.msg.bot{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid var(--line);border-end-start-radius:4px}
+#sabQuick{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}
+#sabQuick button{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+#sabQuick button:hover{background:rgba(239,68,68,.3)}
+#sabForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#sabForm input{flex:1}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.icon{width:24px;height:24px;flex:0 0 auto}
+.pulse{animation:pulse 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.75}}
+.spinSlow{animation:sp 9s linear infinite;transform-origin:center;transform-box:fill-box}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.kpi .ic{animation:floaty 3s ease-in-out infinite}
+.kpi:hover .ic{animation:bounce .55s ease}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bounce{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
+@media(max-width:640px){input,select,textarea{font-size:16px}.btn,.tab,.algo,.btn.small,#sabQuick button{min-height:44px}#sabQuick button{padding:8px 13px}.card{padding:14px}td input{min-width:56px;padding:11px 8px}input[type=range]{height:44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="13" y="13" width="22" height="22" rx="4" stroke="#6ee7ff" stroke-width="3"/><rect class="pulse" x="20" y="20" width="8" height="8" rx="2" fill="#34d399"/><path d="M19 13V6M29 13V6M19 42v-7M29 42v-7M13 19H6M13 29H6M42 19h-7M42 29h-7" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/></svg></div>
+    <div>
+      <h1 data-i="title"></h1>
+      <div class="sub"><span data-i="subtitle"></span> · <span class="credit" data-i="credit"></span></div>
+    </div>
+  </div>
+  <button class="btn" id="langBtn" type="button">English</button>
+</header>
+
+<section class="card dash" aria-label="dashboard">
+  <h2><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path class="pulse" d="M4 19V10M10 19V5M16 19v-8M22 19H2" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round"/></svg><span data-i="dashTitle"></span> <span class="pill" id="dashAlgo"></span></h2>
+  <p class="hint" data-i="dashHint"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+    <div><h3 data-i="chartCompare"></h3><canvas id="chartCompare" role="img" aria-label="chart"></canvas></div>
+    <div><h3 data-i="chartWaiting"></h3><canvas id="chartWaiting" role="img" aria-label="chart"></canvas></div>
+  </div>
+  <div id="warnings"></div>
+</section>
+
+<section class="card">
+  <h2><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.2" stroke="#a78bfa" stroke-width="2.2"/><path class="spinSlow" d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2L19 19M19 5l-2.8 2.8M7.8 16.2L5 19" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/></svg><span data-i="algoTitle"></span></h2>
+  <p class="hint" data-i="algoHint"></p>
+  <div class="algos" id="algos" role="group" aria-label="algorithms"></div>
+  <div class="controls" style="margin-top:14px">
+    <div><label class="f" for="quantum" data-i="quantum"></label><input id="quantum" type="number" min="1" max="100" step="1" value="2"></div>
+    <div><label class="f" for="csTime" data-i="csTime"></label><input id="csTime" type="number" min="0" max="10" step="1" value="0"></div>
+    <div><label class="f" for="aging" data-i="aging"></label><input id="aging" type="number" min="0" max="100" step="1" value="0"></div>
+    <div><label class="f" for="boost" data-i="boost"></label><input id="boost" type="number" min="0" max="500" step="1" value="0"></div>
+  </div>
+  <p class="hint" id="algoDesc" style="margin-top:12px"></p>
+</section>
+
+<section class="card">
+  <h2><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" stroke="#34d399" stroke-width="2.2"/><path class="pulse" d="M3 9h18M8 9v11M15 9v11" stroke="#22d3ee" stroke-width="2"/></svg><span data-i="procTitle"></span></h2>
+  <p class="hint" data-i="procHint"></p>
+  <div class="row" id="presets"></div>
+  <div class="tablewrap" style="margin-top:12px"><table id="procTable"></table></div>
+  <div class="err" id="procErr" role="alert"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn primary" id="addProc" type="button"></button>
+    <label class="btn" for="csvFile" data-i="importCsv"></label>
+    <input class="sr-only" id="csvFile" type="file" accept=".csv,.txt,text/csv">
+    <button class="btn" id="exportCsv" type="button"></button>
+    <button class="btn" id="exportJson" type="button"></button>
+    <button class="btn" id="saveScenario" type="button"></button>
+  </div>
+  <div id="savedList" style="margin-top:10px"></div>
+</section>
+
+<div class="tabs" id="tabs" role="tablist">
+  <button class="tab on" id="tabGanttBtn" type="button" data-pane="paneGantt" role="tab" aria-selected="true" aria-controls="paneGantt" data-i="tabGantt"></button>
+  <button class="tab" id="tabCompareBtn" type="button" data-pane="paneCompare" role="tab" aria-selected="false" aria-controls="paneCompare" data-i="tabCompare"></button>
+  <button class="tab" id="tabLearnBtn" type="button" data-pane="paneLearn" role="tab" aria-selected="false" aria-controls="paneLearn" data-i="tabLearn"></button>
+</div>
+
+<section class="card pane on" id="paneGantt" role="tabpanel" aria-labelledby="tabGanttBtn">
+  <h2 data-i="ganttTitle"></h2>
+  <p class="hint" data-i="ganttHint"></p>
+  <div class="ganttWrap"><div class="gantt" id="gantt"></div><div class="axis" id="ganttAxis"></div></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn primary" id="playBtn" type="button"></button>
+    <button class="btn" id="stepBtn" type="button"></button>
+    <button class="btn" id="resetBtn" type="button"></button>
+    <span class="pill" id="clockPill"></span>
+    <span class="pill warn" id="runningPill"></span>
+  </div>
+  <label class="f" for="scrub" data-i="scrub"></label>
+  <input id="scrub" type="range" min="0" max="0" step="1" value="0">
+  <h3 data-i="readyQueue"></h3>
+  <div class="queue" id="readyQueue"></div>
+  <h3 data-i="resultsTitle"></h3>
+  <div class="tablewrap"><table id="resultTable"></table></div>
+</section>
+
+<section class="card pane" id="paneCompare" role="tabpanel" aria-labelledby="tabCompareBtn">
+  <h2 data-i="compareTitle"></h2>
+  <p class="hint" data-i="compareHint"></p>
+  <div class="tablewrap"><table id="compareTable"></table></div>
+  <div id="verdict" style="margin-top:12px;line-height:1.9;font-size:14.5px"></div>
+</section>
+
+<section class="card pane" id="paneLearn" role="tabpanel" aria-labelledby="tabLearnBtn">
+  <h2 data-i="learnTitle"></h2>
+  <div id="learnBody" style="line-height:2;font-size:14.5px"></div>
+  <h3 data-i="logTitle"></h3>
+  <div class="log" id="eventLog"></div>
+</section>
+
+<footer><span data-i="credit"></span> · <span data-i="field"></span><br><span data-i="honesty"></span></footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <div id="sabHead"><b data-i="sabName"></b><button class="btn small" id="sabClose" type="button" aria-label="close">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div id="sabQuick"></div>
+  <form id="sabForm"><input id="sabIn" aria-label="Sabouna AI" type="text" autocomplete="off"><button class="btn primary" type="submit" data-i="send"></button></form>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const COLORS=["#22d3ee","#a78bfa","#34d399","#fbbf24","#f472b6","#60a5fa","#fb923c","#4ade80","#e879f9","#38bdf8","#facc15","#2dd4bf"];
+const ALGOS=["fcfs","sjf","srtf","prio_np","prio_p","rr","mlfq"];
+let lang="ar"; try{lang=localStorage.getItem("cpuSchedLang")||"ar";}catch(e){} if(lang!=="ar"&&lang!=="en")lang="ar";
+let procs=[
+ {name:"P1",arrival:0,burst:8,priority:3},
+ {name:"P2",arrival:1,burst:4,priority:1},
+ {name:"P3",arrival:2,burst:9,priority:4},
+ {name:"P4",arrival:3,burst:5,priority:2},
+ {name:"P5",arrival:4,burst:2,priority:2}
+];
+let algo="srtf", cursor=0, playing=false, playTimer=null;
+let result=null, comparison=[];
+const T={
+ar:{title:"مختبر جدولة المعالج",subtitle:"هندسة كمبيوتر · أنظمة تشغيل",credit:"المبرمج مرتضى",field:"هندسة الكمبيوتر",
+dashTitle:"لوحة التحكم الحية",dashHint:"كل مؤشر محسوب فعلياً من عملياتك والخوارزمية المختارة — غيّر أي رقم وتتحدث اللوحة والرسوم والمخطط فوراً.",
+chartCompare:"متوسط الانتظار لكل خوارزمية (على نفس العمليات)",chartWaiting:"زمن انتظار كل عملية (الخوارزمية المختارة)",
+algoTitle:"خوارزمية الجدولة",algoHint:"سبع خوارزميات حقيقية تُحسب بدقة زمنية صحيحة (وحدات زمن). الأولوية الأصغر رقماً = الأهم. عند التعادل: الوصول الأبكر ثم ترتيب الجدول.",
+quantum:"كمّ الزمن Quantum (لـ RR وMLFQ)",csTime:"كلفة تبديل السياق (وحدات)",aging:"تقادم الأولوية Aging لخوارزميتي الأولوية: تحسين كل (0=معطّل)",boost:"تعزيز MLFQ كل (0=معطّل)",
+procTitle:"عملياتك",procHint:"عدّل الوصول والانفجار Burst والأولوية مباشرة، أو استورد CSV بصيغة name,arrival,burst,priority. أمثلة البداية قابلة للتعديل بالكامل.",
+addProc:"＋ إضافة عملية",importCsv:"استيراد CSV",exportCsv:"تصدير النتائج CSV",exportJson:"تصدير السيناريو JSON",saveScenario:"حفظ السيناريو",
+tabGantt:"مخطط Gantt والتشغيل",tabCompare:"مقارنة الخوارزميات السبع",tabLearn:"شرح وسجل الأحداث",
+ganttTitle:"مخطط Gantt — من يملك المعالج متى؟",ganttHint:"شغّل أو حرّك المنزلق لترى العملية الجارية وطابور الجاهزية عند كل لحظة. الخامل مخطّط فاتح وتبديل السياق مخطّط رمادي.",
+play:"▶ تشغيل",pause:"⏸ إيقاف",step:"خطوة +1",reset:"↺ من الصفر",scrub:"التنقل بالزمن",readyQueue:"طابور الجاهزية عند اللحظة الحالية",
+resultsTitle:"نتائج كل عملية",compareTitle:"المقارنة الكاملة — نفس العمليات، سبع خوارزميات",
+compareHint:"مرتبة حسب متوسط الانتظار. الأخضر = الأفضل في عموده. المقارنة عادلة لأن المدخلات والإعدادات واحدة.",
+learnTitle:"كيف تُحسب الأرقام؟",logTitle:"سجل الأحداث الحقيقي",
+honesty:"حساب جدولة دقيق بنموذج الكتب الجامعية (انفجار CPU واحد لكل عملية، زمن صحيح) — ليس نواة نظام تشغيل حقيقية، ولا يدّعي ذلك. بيانات المشروع لا تغادر متصفحك؛ أسئلة صابونة العامة فقط تُرسل لخادمها.",
+sabName:"صابونة AI",send:"إرسال",sabPh:"اسأل صابونة عن المشروع أو بياناتك…",
+quick:["ما هذا المشروع؟","أي خوارزمية أفضل لبياناتي؟","كم متوسط الانتظار عندي؟","اشرح Round Robin","ما التجويع Starvation؟","كيف أستخدم المشروع؟"],
+sabHello:"أهلاً! أنا صابونة AI 🔴 أشرح مختبر جدولة المعالج وأجاوب عن بياناتك الحالية هنا، والأسئلة العامة تذهب لخادم صابونة. جرّب الأسئلة السريعة تحت.",
+kpi:{wait:"متوسط الانتظار",tat:"متوسط الإنجاز Turnaround",resp:"متوسط الاستجابة",thr:"الإنتاجية (عملية/وحدة)",util:"استغلال المعالج",make:"زمن الإنهاء الكلي",switches:"تبديلات السياق",slow:"أقصى بطء نسبي Slowdown"},
+th:{name:"العملية",arrival:"الوصول",burst:"الانفجار Burst",priority:"الأولوية",first:"أول تشغيل",finish:"الإنهاء",tat:"الإنجاز",wait:"الانتظار",resp:"الاستجابة",slow:"البطء النسبي",del:"حذف",algo:"الخوارزمية",idle:"خامل",cs:"تبديل"},
+algos:{fcfs:"FCFS — الأول وصولاً",sjf:"SJF — الأقصر أولاً",srtf:"SRTF — الأقصر متبقياً",prio_np:"أولوية (بلا مقاطعة)",prio_p:"أولوية (بمقاطعة)",rr:"Round Robin",mlfq:"MLFQ متعدد المستويات"},
+algoDesc:{fcfs:"FCFS: يخدم بترتيب الوصول حتى الإنهاء. بسيط وعادل ظاهرياً، لكن عملية طويلة أولاً تُعطّل القصيرة خلفها (تأثير القافلة Convoy).",
+sjf:"SJF بلا مقاطعة: عند تحرر المعالج يختار أقصر انفجار بين الجاهزة. يقلل متوسط الانتظار عادة لكنه قد يُجوّع الطويلة، ويحتاج معرفة الانفجار مسبقاً.",
+srtf:"SRTF: النسخة المقاطِعة من SJF — كل لحظة يشغّل صاحب أقصر زمن متبقٍ، فعملية قصيرة واصلة حديثاً تقاطع الطويلة فوراً.",
+prio_np:"أولوية بلا مقاطعة: الأهم (رقم أصغر) أولاً عند تحرر المعالج، ويكمل حتى النهاية. فعّل التقادم Aging لمنع التجويع.",
+prio_p:"أولوية بمقاطعة: وصول عملية أهم يقاطع الجارية فوراً. سريع للمهام الحرجة، وخطر تجويع للأقل أهمية دون تقادم.",
+rr:"Round Robin: كل عملية تأخذ كمّاً زمنياً Quantum ثم تعود لآخر الطابور. كمّ صغير = استجابة أسرع وتبديلات أكثر؛ كمّ كبير يقترب من FCFS. الواصل الجديد يدخل الطابور قبل المنتهي كمّه (قاعدة الكتب).",
+mlfq:"MLFQ: ثلاثة مستويات بأكمام Q ثم 2Q ثم FCFS. من يستهلك كمّه ينزل مستوى، والتعزيز الدوري Boost يعيد الجميع للأعلى لمنع التجويع — فكرة جداول أنظمة حقيقية."},
+presets:{textbook:"مثال الكتاب الجامعي",convoy:"تأثير القافلة",interactive:"مهام تفاعلية وخلفية",starvation:"خطر التجويع"},
+running:"الجارية الآن",idleNow:"المعالج خامل",csNow:"تبديل سياق",doneAll:"اكتملت كل العمليات",noneReady:"لا عملية جاهزة",clock:"الزمن",
+saved:"السيناريوهات المحفوظة",load:"تحميل",del:"حذف",noSaved:"لا سيناريوهات محفوظة بعد — احفظ الحالي ليبقى في متصفحك.",
+learn:`<p><b>الانتظار</b> = الإنجاز − الانفجار. <b>الإنجاز Turnaround</b> = زمن الإنهاء − الوصول. <b>الاستجابة</b> = أول تشغيل − الوصول. <b>البطء النسبي Slowdown</b> = الإنجاز ÷ الانفجار (1 = بلا انتظار إطلاقاً). <b>استغلال المعالج</b> = مجموع الانفجارات ÷ زمن الإنهاء الكلي. <b>الإنتاجية</b> = عدد العمليات ÷ زمن الإنهاء.</p>
+<p>قواعد النموذج المعلنة حتى تطابق مقررك: زمن صحيح، انفجار CPU واحد لكل عملية (بلا انتظار إدخال/إخراج)، الأولوية الأصغر أهم، التعادل للوصول الأبكر ثم ترتيب الجدول، وفي Round Robin الواصل الجديد يدخل الطابور قبل من انتهى كمّه. تبديل السياق يُحسب انتقالاً مباشراً بين عمليتين مختلفتين، وكلفته إن ضبطتها تُدخل كقطعة CS حقيقية في المخطط وتدخل في الانتظار.</p>
+<p>الجداول الحقيقية (Linux CFS، Windows) تضيف: انفجارات مجهولة مستقبلاً، حظر إدخال/إخراج، أنوية متعددة، تقارب ذاكرة كاش، وأولويات ديناميكية. هذا المختبر يحسب نموذج الكتب بدقة كاملة على أرقامك أنت — أداة فهم وضبط، لا بديل عن قياس نواة حقيقية.</p>`},
+en:{title:"CPU Scheduling Lab",subtitle:"Computer Engineering · Operating Systems",credit:"Programmer Mortada",field:"Computer Engineering",
+dashTitle:"Live Dashboard",dashHint:"Every indicator is computed for real from your processes and the selected algorithm — change any number and the dashboard, charts and Gantt update instantly.",
+chartCompare:"Average waiting per algorithm (same processes)",chartWaiting:"Waiting time per process (selected algorithm)",
+algoTitle:"Scheduling algorithm",algoHint:"Seven real algorithms computed in exact integer time units. Lower priority number = more important. Ties: earlier arrival, then table order.",
+quantum:"Time quantum (RR & MLFQ)",csTime:"Context-switch cost (units)",aging:"Priority aging (priority algorithms): improve every (0=off)",boost:"MLFQ boost every (0=off)",
+procTitle:"Your processes",procHint:"Edit arrival, burst and priority directly, or import CSV as name,arrival,burst,priority. Starter examples are fully editable.",
+addProc:"+ Add process",importCsv:"Import CSV",exportCsv:"Export results CSV",exportJson:"Export scenario JSON",saveScenario:"Save scenario",
+tabGantt:"Gantt & playback",tabCompare:"Compare all 7 algorithms",tabLearn:"Explanation & event log",
+ganttTitle:"Gantt chart — who owns the CPU when?",ganttHint:"Play or scrub to see the running process and ready queue at each moment. Idle is light-hatched, context switch is gray-hatched.",
+play:"▶ Play",pause:"⏸ Pause",step:"Step +1",reset:"↺ Reset",scrub:"Scrub time",readyQueue:"Ready queue at current moment",
+resultsTitle:"Per-process results",compareTitle:"Full comparison — same processes, seven algorithms",
+compareHint:"Sorted by average waiting. Green = best in its column. The comparison is fair because inputs and settings are identical.",
+learnTitle:"How are the numbers computed?",logTitle:"Real event log",
+honesty:"Exact textbook-model scheduling computation (one CPU burst per process, integer time) — not a real OS kernel, and it does not claim to be. Project data never leaves your browser; only general Sabouna questions go to its server.",
+sabName:"Sabouna AI",send:"Send",sabPh:"Ask Sabouna about the project or your data…",
+quick:["What is this project?","Which algorithm is best for my data?","What is my average waiting?","Explain Round Robin","What is starvation?","How do I use this?"],
+sabHello:"Hi! I am Sabouna AI 🔴 I explain this CPU scheduling lab and answer about your current data here; general questions go to the Sabouna server. Try the quick questions below.",
+kpi:{wait:"Avg waiting",tat:"Avg turnaround",resp:"Avg response",thr:"Throughput (proc/unit)",util:"CPU utilization",make:"Makespan",switches:"Context switches",slow:"Max slowdown"},
+th:{name:"Process",arrival:"Arrival",burst:"Burst",priority:"Priority",first:"First run",finish:"Finish",tat:"Turnaround",wait:"Waiting",resp:"Response",slow:"Slowdown",del:"Delete",algo:"Algorithm",idle:"Idle",cs:"Switch"},
+algos:{fcfs:"FCFS — first come",sjf:"SJF — shortest first",srtf:"SRTF — shortest remaining",prio_np:"Priority (non-preemptive)",prio_p:"Priority (preemptive)",rr:"Round Robin",mlfq:"MLFQ multilevel"},
+algoDesc:{fcfs:"FCFS serves in arrival order to completion. Simple and seemingly fair, but a long job first stalls short ones behind it (convoy effect).",
+sjf:"Non-preemptive SJF picks the shortest burst among ready jobs when the CPU frees. Usually cuts average waiting but can starve long jobs and needs bursts known ahead.",
+srtf:"SRTF is preemptive SJF: at every moment it runs the smallest remaining time, so a newly arrived short job preempts a long one immediately.",
+prio_np:"Non-preemptive priority: most important (lowest number) first when the CPU frees, runs to completion. Enable aging to prevent starvation.",
+prio_p:"Preemptive priority: a more important arrival preempts the running job at once. Fast for critical tasks; starvation risk for low priority without aging.",
+rr:"Round Robin: each process gets one quantum then returns to the queue tail. Small quantum = faster response, more switches; large approaches FCFS. New arrivals join the queue before the quantum-expired process (textbook rule).",
+mlfq:"MLFQ: three levels with quanta Q, 2Q, then FCFS. Using a full quantum demotes a job; periodic boost returns everyone to the top against starvation — the idea behind real OS schedulers."},
+presets:{textbook:"Textbook example",convoy:"Convoy effect",interactive:"Interactive + background",starvation:"Starvation risk"},
+running:"Running now",idleNow:"CPU idle",csNow:"Context switch",doneAll:"All processes completed",noneReady:"No ready process",clock:"Time",
+saved:"Saved scenarios",load:"Load",del:"Delete",noSaved:"No saved scenarios yet — save the current one to keep it in your browser.",
+learn:`<p><b>Waiting</b> = turnaround − burst. <b>Turnaround</b> = finish − arrival. <b>Response</b> = first run − arrival. <b>Slowdown</b> = turnaround ÷ burst (1 = zero waiting). <b>CPU utilization</b> = total burst ÷ makespan. <b>Throughput</b> = processes ÷ makespan.</p>
+<p>Stated model rules so it matches your course: integer time, one CPU burst per process (no I/O blocking), lower priority number is more important, ties go to earlier arrival then table order, and in Round Robin a new arrival joins the queue before the quantum-expired process. A context switch is a direct transition between two different processes; its cost, if set, is inserted as a real CS segment in the Gantt and counts into waiting.</p>
+<p>Real schedulers (Linux CFS, Windows) add unknown future bursts, I/O blocking, multiple cores, cache affinity and dynamic priorities. This lab computes the textbook model exactly on your own numbers — a tool for understanding and tuning, not a replacement for measuring a real kernel.</p>`}
+};
+const t=()=>T[lang];
+const fmt=(x,d=2)=>Number.isFinite(x)?Number(x.toFixed(d)).toString():"—";
+function cfg(){return{quantum:clampInt($("quantum").value,1,100,2),cs:clampInt($("csTime").value,0,10,0),aging:clampInt($("aging").value,0,100,0),boost:clampInt($("boost").value,0,500,0)};}
+function clampInt(v,lo,hi,def){const n=parseInt(v,10);if(!Number.isFinite(n))return def;return Math.min(hi,Math.max(lo,n));}
+function validate(list){
+  if(!list.length)return lang==="ar"?"أضف عملية واحدة على الأقل.":"Add at least one process.";
+  if(list.length>50)return lang==="ar"?"الحد الأقصى 50 عملية.":"Maximum 50 processes.";
+  const names=new Set();let total=0;
+  for(const p of list){
+    if(!p.name||!String(p.name).trim())return lang==="ar"?"كل عملية تحتاج اسماً.":"Every process needs a name.";
+    const nm=String(p.name).trim().toLowerCase();
+    if(names.has(nm))return (lang==="ar"?"اسم مكرر: ":"Duplicate name: ")+p.name;
+    if(String(p.name).trim().length>40)return lang==="ar"?"اسم العملية أطول من 40 حرفاً.":"Process name longer than 40 characters.";
+    if(nm==="idle"||nm==="cs")return lang==="ar"?"الاسم IDLE أو CS محجوز داخلياً، اختر اسماً آخر.":"The name IDLE or CS is reserved internally; pick another.";
+    names.add(nm);
+    if(!Number.isInteger(p.arrival)||p.arrival<0||p.arrival>1000)return (lang==="ar"?"الوصول يجب أن يكون عدداً صحيحاً 0–1000: ":"Arrival must be an integer 0–1000: ")+p.name;
+    if(!Number.isInteger(p.burst)||p.burst<1||p.burst>1000)return (lang==="ar"?"الانفجار يجب أن يكون عدداً صحيحاً 1–1000: ":"Burst must be an integer 1–1000: ")+p.name;
+    if(!Number.isInteger(p.priority)||p.priority<0||p.priority>99)return (lang==="ar"?"الأولوية عدد صحيح 0–99: ":"Priority must be an integer 0–99: ")+p.name;
+    total+=p.burst;
+  }
+  if(total>5000)return lang==="ar"?"مجموع الانفجارات يتجاوز 5000 وحدة.":"Total burst exceeds 5000 units.";
+  return "";
+}
+/* ---------- Scheduling engine: exact integer-time computation ---------- */
+function schedule(list,algoId,c){
+  const P=list.map((p,i)=>({...p,idx:i,remaining:p.burst,executed:0,first:-1,finish:-1,level:0}));
+  const segments=[]; // {name|'IDLE'|'CS', start, end, idx}
+  const push=(name,idx,start,end)=>{if(end<=start)return;const last=segments[segments.length-1];
+    if(last&&last.name===name&&last.idx===idx&&last.end===start)last.end=end;else segments.push({name,idx,start,end});};
+  const effPrio=(p,time)=>c.aging>0?p.priority-Math.floor(Math.max(0,time-p.arrival-p.executed)/c.aging):p.priority;
+  const byArrival=(a,b)=>a.arrival-b.arrival||a.idx-b.idx;
+  let time=0, done=0, current=null, quantumLeft=0, lastRunIdx=-1, csPendingFor=null, csLeft=0;
+  const rrQueue=[]; const mlfq=[[],[],[]]; const enqueued=new Set();
+  const enqueueArrivals=(upto)=>{
+    const arriving=P.filter(p=>p.arrival===upto&&!enqueued.has(p.idx)).sort(byArrival);
+    for(const p of arriving){enqueued.add(p.idx);
+      if(algoId==="rr")rrQueue.push(p);
+      else if(algoId==="mlfq")mlfq[0].push(p);}
+  };
+  const ready=()=>P.filter(p=>p.arrival<=time&&p.remaining>0);
+  let guard=0;
+  while(done<P.length&&guard++<200000){
+    if(algoId==="rr"||algoId==="mlfq")enqueueArrivals(time);
+    if(c.boost>0&&algoId==="mlfq"&&time>0&&time%c.boost===0){
+      const all=[...mlfq[1],...mlfq[2]];mlfq[1]=[];mlfq[2]=[];
+      for(const p of all){p.level=0;mlfq[0].push(p);}
+      if(current){current.level=0;quantumLeft=c.quantum;}
+    }
+    if(algoId==="mlfq"&&current&&csLeft===0){
+      let higher=false;
+      for(let l=0;l<current.level;l++)if(mlfq[l].length)higher=true;
+      if(higher){mlfq[current.level].unshift(current);current=null;quantumLeft=0;}
+    }
+    if(csLeft>0){push("CS",-2,time,time+1);time++;csLeft--;continue;}
+    let next=null;
+    if(csPendingFor!==null&&csLeft===0){
+      const committed=P.find(p=>p.idx===csPendingFor&&p.remaining>0);
+      if(committed)next=committed;
+    }
+    if(next){/* committed after context switch */}
+    else if(algoId==="rr"){
+      if(!current){
+        if(rrQueue.length)next=rrQueue.shift();
+        quantumLeft=c.quantum;
+      }else next=current;
+    }else if(algoId==="mlfq"){
+      if(!current){
+        for(let l=0;l<3;l++)if(mlfq[l].length){next=mlfq[l].shift();next.level=l;break;}
+        quantumLeft=next?(next.level===0?c.quantum:next.level===1?2*c.quantum:Infinity):0;
+      }else next=current;
+    }else{
+      const r=ready();
+      if(r.length){
+        if(algoId==="fcfs")next=(current&&current.remaining>0)?current:[...r].sort(byArrival)[0];
+        else if(algoId==="sjf")next=(current&&current.remaining>0)?current:[...r].sort((a,b)=>a.burst-b.burst||byArrival(a,b))[0];
+        else if(algoId==="srtf")next=[...r].sort((a,b)=>a.remaining-b.remaining||byArrival(a,b))[0];
+        else if(algoId==="prio_np")next=(current&&current.remaining>0)?current:[...r].sort((a,b)=>effPrio(a,time)-effPrio(b,time)||byArrival(a,b))[0];
+        else if(algoId==="prio_p")next=[...r].sort((a,b)=>effPrio(a,time)-effPrio(b,time)||byArrival(a,b))[0];
+      }
+    }
+    if(!next){
+      const future=P.filter(p=>p.remaining>0&&p.arrival>time);
+      if(!future.length)break;
+      const nt=Math.min(...future.map(p=>p.arrival));
+      push("IDLE",-1,time,nt);time=nt;current=null;lastRunIdx=-1;continue;
+    }
+    if(c.cs>0&&lastRunIdx>=0&&lastRunIdx!==next.idx&&csPendingFor!==next.idx){
+      csPendingFor=next.idx;csLeft=c.cs;current=next;
+      if(algoId==="rr"&&quantumLeft<=0)quantumLeft=c.quantum;
+      continue;
+    }
+    csPendingFor=null;
+    current=next;
+    if(current.first<0)current.first=time;
+    push(current.name,current.idx,time,time+1);
+    current.remaining--;current.executed++;time++;lastRunIdx=current.idx;
+    if(algoId==="rr"||algoId==="mlfq")quantumLeft--;
+    if(current.remaining===0){current.finish=time;done++;current=null;quantumLeft=0;}
+    else if((algoId==="rr"||algoId==="mlfq")&&quantumLeft<=0){
+      const expired=current;current=null;
+      if(algoId==="rr"||algoId==="mlfq")enqueueArrivals(time);
+      if(algoId==="rr"){if(rrQueue.length)rrQueue.push(expired);else{current=expired;quantumLeft=c.quantum;}}
+      else{
+        const nl=Math.min(2,expired.level+1);expired.level=nl;
+        const others=mlfq[0].length+mlfq[1].length+mlfq[2].length;
+        if(others>0)mlfq[nl].push(expired);
+        else{current=expired;quantumLeft=nl===0?c.quantum:nl===1?2*c.quantum:Infinity;}
+      }
+    }
+  }
+  if(done<P.length)throw new Error("scheduling did not converge");
+  const rows=P.map(p=>{const tat=p.finish-p.arrival,wait=tat-p.burst,resp=p.first-p.arrival;
+    return{name:p.name,idx:p.idx,arrival:p.arrival,burst:p.burst,priority:p.priority,first:p.first,finish:p.finish,tat,wait,resp,slow:tat/p.burst};});
+  const makespan=Math.max(...rows.map(r=>r.finish));
+  const busy=P.reduce((s,p)=>s+p.burst,0);
+  const csTotal=segments.filter(s=>s.name==="CS").reduce((s,x)=>s+(x.end-x.start),0);
+  const idleTotal=segments.filter(s=>s.name==="IDLE").reduce((s,x)=>s+(x.end-x.start),0);
+  let switches=0,prevIdx=-99;
+  for(const s of segments){if(s.idx>=0){if(prevIdx>=0&&prevIdx!==s.idx)switches++;prevIdx=s.idx;}else if(s.name==="IDLE")prevIdx=-1;}
+  const avg=k=>rows.reduce((s,r)=>s+r[k],0)/rows.length;
+  return{algo:algoId,segments,rows,makespan,busy,csTotal,idleTotal,switches,
+    avgWait:avg("wait"),avgTat:avg("tat"),avgResp:avg("resp"),
+    maxWait:Math.max(...rows.map(r=>r.wait)),maxSlow:Math.max(...rows.map(r=>r.slow)),
+    util:makespan?busy/makespan:0,throughput:makespan?rows.length/makespan:0};
+}
+</script>
+<script>
+"use strict";
+const events=[];
+function logEvent(msg){const now=new Date();events.unshift(now.toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB")+" — "+msg);
+  if(events.length>60)events.pop();$("eventLog").innerHTML=events.map(e=>"<div>"+escapeHtml(e)+"</div>").join("");}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+const PRESETS={
+ textbook:[{name:"P1",arrival:0,burst:8,priority:3},{name:"P2",arrival:1,burst:4,priority:1},{name:"P3",arrival:2,burst:9,priority:4},{name:"P4",arrival:3,burst:5,priority:2},{name:"P5",arrival:4,burst:2,priority:2}],
+ convoy:[{name:"P1",arrival:0,burst:24,priority:2},{name:"P2",arrival:0,burst:3,priority:2},{name:"P3",arrival:0,burst:3,priority:2}],
+ interactive:[{name:"UI",arrival:0,burst:2,priority:1},{name:"Editor",arrival:1,burst:3,priority:1},{name:"Compile",arrival:0,burst:18,priority:4},{name:"Backup",arrival:2,burst:14,priority:5},{name:"Browser",arrival:3,burst:4,priority:2},{name:"Sync",arrival:5,burst:6,priority:3}],
+ starvation:[{name:"Critical",arrival:0,burst:6,priority:1},{name:"Urgent",arrival:2,burst:5,priority:1},{name:"Normal",arrival:1,burst:7,priority:3},{name:"Background",arrival:0,burst:10,priority:9},{name:"Report",arrival:4,burst:8,priority:8}]
+};
+function colorOf(idx){return COLORS[((idx%COLORS.length)+COLORS.length)%COLORS.length];}
+function animateNum(el,val,dec,suffix){
+  const target=val;const start=parseFloat(el.dataset.v||"0");el.dataset.v=target;
+  const token=(el._animToken=(el._animToken||0)+1);
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=fmt(target,dec)+(suffix||"");return;}
+  const t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/450);const v=start+(target-start)*(1-Math.pow(1-k,3));
+    if(el._animToken!==token)return;el.textContent=fmt(v,dec)+(suffix||"");if(k<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
+function renderAlgos(){
+  $("algos").innerHTML=ALGOS.map(a=>'<button type="button" class="algo'+(a===algo?" on":"")+'" data-algo="'+a+'" aria-pressed="'+(a===algo)+'">'+escapeHtml(t().algos[a])+"</button>").join("");
+  $("algoDesc").textContent=t().algoDesc[algo];
+  $("dashAlgo").textContent=t().algos[algo];
+}
+function renderPresets(){
+  $("presets").innerHTML=Object.keys(PRESETS).map(k=>'<button type="button" class="btn small" data-preset="'+k+'">'+escapeHtml(t().presets[k])+"</button>").join("");
+}
+function renderProcTable(){
+  const th=t().th;
+  let h="<tr><th></th><th>"+th.name+"</th><th>"+th.arrival+"</th><th>"+th.burst+"</th><th>"+th.priority+"</th><th></th></tr>";
+  procs.forEach((p,i)=>{
+    h+='<tr><td><span class="dot" style="background:'+colorOf(i)+'"></span></td>'
+      +'<td><input class="nm" data-i="'+i+'" data-f="name" value="'+escapeHtml(p.name)+'" aria-label="'+th.name+'"></td>'
+      +'<td><input type="number" min="0" max="1000" step="1" data-i="'+i+'" data-f="arrival" value="'+escapeHtml(p.arrival)+'" aria-label="'+escapeHtml(p.name+" — "+th.arrival)+'"></td>'
+      +'<td><input type="number" min="1" max="1000" step="1" data-i="'+i+'" data-f="burst" value="'+escapeHtml(p.burst)+'" aria-label="'+escapeHtml(p.name+" — "+th.burst)+'"></td>'
+      +'<td><input type="number" min="0" max="99" step="1" data-i="'+i+'" data-f="priority" value="'+escapeHtml(p.priority)+'" aria-label="'+escapeHtml(p.name+" — "+th.priority)+'"></td>'
+      +'<td><button type="button" class="btn small danger" data-del="'+i+'" aria-label="'+th.del+' '+escapeHtml(p.name)+'">✕</button></td></tr>';
+  });
+  $("procTable").innerHTML=h;
+}
+function computeAll(){
+  const err=validate(procs);
+  $("procErr").textContent=err;
+  if(err){result=null;comparison=[];return false;}
+  const c=cfg();
+  try{comparison=ALGOS.map(a=>schedule(procs,a,c));}
+  catch(e){$("procErr").textContent=lang==="ar"?"تعذّر إكمال الجدولة بهذه الإعدادات — غيّر الكمّ أو كلفة التبديل.":"Scheduling could not converge with these settings — change the quantum or switch cost.";
+    result=null;comparison=[];return false;}
+  result=comparison.find(r=>r.algo===algo);
+  if(cursor>result.makespan)cursor=result.makespan;
+  return true;
+}
+function renderDashboard(){
+  const k=t().kpi;
+  if(!result){$("kpis").innerHTML='<div class="empty" style="grid-column:1/-1">'+escapeHtml($("procErr").textContent||"—")+"</div>";$("warnings").innerHTML="";return;}
+  const ic=(d,c)=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="'+d+'" stroke="'+c+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const items=[
+    [ic("M6 3h12M6 21h12M8 3c0 5 8 5 8 9s-8 4-8 9","#fbbf24"),result.avgWait,2,"",k.wait],
+    [ic("M5 21V4m0 1h11l-2.5 3.5L16 12H5","#34d399"),result.avgTat,2,"",k.tat],
+    [ic("M13 2 4 14h6l-1 8 9-12h-6l1-8z","#22d3ee"),result.avgResp,2,"",k.resp],
+    [ic("M3 20h18M5 16l5-6 4 3 5-8","#a78bfa"),result.throughput,3,"",k.thr],
+    [ic("M7 7h10v10H7zM10 7V4m4 3V4m-4 16v-3m4 3v-3M7 10H4m3 4H4m16-4h-3m3 4h-3","#60a5fa"),result.util*100,1,"%",k.util],
+    [ic("M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 7v5l3 3","#f472b6"),result.makespan,0,"",k.make],
+    [ic("M4 7h11l-3-3m3 3-3 3M20 17H9l3 3m-3-3 3-3","#fb923c"),result.switches,0,"",k.switches],
+    [ic("M4 19a8 8 0 0 1 16 0M12 19l4-6","#f87171"),result.maxSlow,2,"×",k.slow]];
+  $("kpis").innerHTML=items.map((it,i)=>'<div class="kpi"><span class="ic" aria-hidden="true">'+it[0]+'</span><div class="v" id="kpi'+i+'">0</div><div class="l">'+escapeHtml(it[4])+"</div></div>").join("");
+  items.forEach((it,i)=>animateNum($("kpi"+i),it[1],it[2],it[3]));
+  // Warnings computed from real results
+  const warns=[];
+  const fcfs=comparison.find(r=>r.algo==="fcfs"),sjf=comparison.find(r=>r.algo==="sjf");
+  if(algo==="fcfs"&&sjf&&fcfs.avgWait>sjf.avgWait*1.5&&fcfs.avgWait-sjf.avgWait>=2)
+    warns.push(lang==="ar"?("⚠️ تأثير القافلة ظاهر في بياناتك: متوسط انتظار FCFS يساوي "+fmt(fcfs.avgWait)+" مقابل "+fmt(sjf.avgWait)+" مع SJF على نفس العمليات.")
+      :("⚠️ Convoy effect in your data: FCFS average waiting is "+fmt(fcfs.avgWait)+" vs "+fmt(sjf.avgWait)+" with SJF on the same processes."));
+  const worst=result.rows.reduce((a,b)=>b.wait>a.wait?b:a,result.rows[0]);
+  if(result.rows.length>1&&worst.wait>=10&&(worst.wait>=result.avgWait*1.8||worst.wait>=50)){
+    const cure=(algo==="prio_np"||algo==="prio_p")?(lang==="ar"?"جرّب التقادم Aging أو MLFQ أو Round Robin.":"Try aging, MLFQ or Round Robin."):(lang==="ar"?"جرّب MLFQ أو Round Robin أو الأولوية مع التقادم.":"Try MLFQ, Round Robin, or priority with aging.");
+    warns.push(lang==="ar"?("⚠️ خطر تجويع/انتظار طويل: العملية "+worst.name+" تنتظر "+worst.wait+" وحدة (متوسط الانتظار "+fmt(result.avgWait)+"). "+cure)
+      :("⚠️ Starvation / long-wait risk: "+worst.name+" waits "+worst.wait+" units (average "+fmt(result.avgWait)+"). "+cure));
+  }
+  if(result.csTotal>0&&result.makespan>0&&result.csTotal/result.makespan>0.15)
+    {const csCure=(algo==="rr"||algo==="mlfq")?(lang==="ar"?"كبّر الكمّ Quantum أو قلّل المقاطعات.":"Increase the quantum or reduce preemptions."):(lang==="ar"?"قلّل المقاطعات أو كلفة التبديل.":"Reduce preemptions or the switch cost.");
+    warns.push(lang==="ar"?("⚠️ كلفة تبديل السياق تأكل "+fmt(result.csTotal/result.makespan*100,1)+"% من الزمن الكلي ("+result.csTotal+" وحدة). "+csCure)
+      :("⚠️ Context-switch cost eats "+fmt(result.csTotal/result.makespan*100,1)+"% of total time ("+result.csTotal+" units). "+csCure));}
+  if(result.idleTotal>0)
+    warns.push(lang==="ar"?("ℹ️ المعالج خامل "+result.idleTotal+" وحدة لأن لا عملية جاهزة عندها (فجوات وصول) — الاستغلال "+fmt(result.util*100,1)+"%.")
+      :("ℹ️ CPU idle for "+result.idleTotal+" units with nothing ready (arrival gaps) — utilization "+fmt(result.util*100,1)+"%."));
+  $("warnings").innerHTML=warns.map(w=>'<div class="warnbox">'+escapeHtml(w)+"</div>").join("");
+}
+const chartPrev={};
+function drawBars(canvas,labels,values,colors,highlight){
+  const dpr=window.devicePixelRatio||1;const w=canvas.clientWidth||600,h=185;
+  canvas.width=w*dpr;canvas.height=h*dpr;
+  const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+  if(!values.length)return;
+  const key=canvas.id;
+  const from=(chartPrev[key]&&chartPrev[key].length===values.length)?chartPrev[key].slice():values.map(()=>0);
+  chartPrev[key]=values.slice();
+  const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const t0=performance.now();const token=(canvas._animToken=(canvas._animToken||0)+1);
+  const paint=(vals)=>{
+    ctx.clearRect(0,0,w,h);
+    const max=Math.max(...values,0.001);const pad=26,bw=(w-pad*2)/values.length;
+    ctx.strokeStyle="rgba(255,255,255,.18)";ctx.beginPath();ctx.moveTo(pad,h-34);ctx.lineTo(w-pad,h-34);ctx.stroke();
+    const rtl=lang==="ar";
+    const labelEvery=Math.max(1,Math.ceil(46/bw));
+    vals.forEach((v,i)=>{
+      const x=rtl?w-pad-bw*(i+1):pad+bw*i;
+      const bh=(h-64)*(Math.max(0,v)/max);const y=h-34-bh;
+      const barW=Math.min(bw*0.68,64);const bx=x+(bw-barW)/2;
+      ctx.fillStyle=colors[i];ctx.globalAlpha=highlight<0||highlight===i?1:0.72;
+      if(bh>0.5){
+        const r=Math.min(7,barW/2,bh);
+        ctx.beginPath();
+        if(ctx.roundRect)ctx.roundRect(bx,y,barW,bh,[r,r,2,2]);else ctx.rect(bx,y,barW,bh);
+        ctx.fill();
+      }else{ctx.fillRect(bx,h-36,barW,2);}
+      ctx.globalAlpha=1;
+      if(i%labelEvery===0||i===highlight){
+        ctx.fillStyle="#eef2ff";ctx.font="700 11.5px system-ui";ctx.textAlign="center";
+        ctx.fillText(fmt(values[i],Number.isInteger(values[i])?0:2),x+bw/2,Math.max(12,y-6));
+        ctx.fillStyle="#9aa7c7";ctx.font="11px system-ui";
+        let lab=String(labels[i]);
+        while(lab.length>3&&ctx.measureText(lab).width>bw*labelEvery-4)lab=lab.slice(0,-2);
+        if(lab!==String(labels[i]))lab=lab+"…";
+        ctx.fillText(lab,x+bw/2,h-16);
+      }
+    });
+  };
+  if(reduced){paint(values);return;}
+  const step=now=>{
+    if(canvas._animToken!==token)return;
+    const k=Math.min(1,(now-t0)/420);const e=1-Math.pow(1-k,3);
+    paint(values.map((v,i)=>from[i]+(v-from[i])*e));
+    if(k<1)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const SHORT={fcfs:"FCFS",sjf:"SJF",srtf:"SRTF",prio_np:"Prio NP",prio_p:"Prio P",rr:"RR",mlfq:"MLFQ"};
+function renderCharts(){
+  if(!result){
+    ["chartCompare","chartWaiting"].forEach(id=>{const c=$(id);const ctx=c.getContext("2d");
+      ctx.clearRect(0,0,c.width,c.height);c.setAttribute("aria-label",lang==="ar"?"لا بيانات صالحة":"No valid data");});
+    chartPrev.chartCompare=null;chartPrev.chartWaiting=null;return;
+  }
+  drawBars($("chartCompare"),comparison.map(r=>SHORT[r.algo]),
+    comparison.map(r=>r.avgWait),comparison.map((r,i)=>COLORS[i%COLORS.length]),ALGOS.indexOf(algo));
+  drawBars($("chartWaiting"),result.rows.map(r=>r.name),result.rows.map(r=>r.wait),
+    result.rows.map(r=>colorOf(r.idx)),-1);
+  $("chartCompare").setAttribute("aria-label",t().chartCompare+": "+comparison.map(r=>SHORT[r.algo]+" "+fmt(r.avgWait)).join(", "));
+  $("chartWaiting").setAttribute("aria-label",t().chartWaiting+": "+result.rows.map(r=>r.name+" "+r.wait).join(", "));
+}
+function segLabel(s){
+  if(s.name==="IDLE")return t().th.idle;
+  if(s.name==="CS")return t().th.cs;
+  return s.name;
+}
+function renderGantt(){
+  if(!result){$("gantt").innerHTML="";$("ganttAxis").innerHTML="";$("resultTable").innerHTML="";
+    $("clockPill").textContent="—";$("runningPill").textContent="—";
+    $("readyQueue").innerHTML='<span class="hint" style="margin:0">'+escapeHtml(t().noneReady)+"</span>";
+    $("scrub").max=0;$("scrub").value=0;$("playBtn").textContent=t().play;return;}
+  const total=Math.max(1,result.makespan);
+  const minW=Math.max(0,result.segments.length*3);
+  $("gantt").style.minWidth=minW?("max(100%,"+minW+"px)"):"100%";
+  $("ganttAxis").style.minWidth=$("gantt").style.minWidth;
+  $("gantt").innerHTML=result.segments.map(s=>{
+    const pct=(s.end-s.start)/total*100;
+    const cls=s.name==="IDLE"?"seg idle":s.name==="CS"?"seg cs":"seg";
+    const style=s.idx>=0?'background:'+colorOf(s.idx)+";":"";
+    const now=cursor>=s.start&&cursor<s.end?" now":(cursor>=s.end?"":" dim");
+    const showName=pct>4.5, showTime=pct>7;
+    return '<div class="'+cls+now+'" style="width:'+pct+"%;"+style+'" title="'+escapeHtml(segLabel(s))+" "+s.start+"–"+s.end+'">'
+      +(showName?"<span>"+escapeHtml(segLabel(s))+"</span>":"")+(showTime?"<small>"+s.start+"–"+s.end+"</small>":"")+"</div>";
+  }).join("");
+  const rawStep=total/8;const pow=Math.pow(10,Math.floor(Math.log10(rawStep||1)));
+  const step=[1,2,5,10].map(m=>m*pow).find(v=>v>=rawStep)||10*pow;
+  const ticks=[];for(let x=0;x<total;x+=step)ticks.push(Math.round(x*100)/100);
+  ticks.push(total);
+  $("ganttAxis").innerHTML=ticks.map(x=>'<span style="left:'+(x/total*100)+'%">'+x+"</span>").join("");
+  const th=t().th;
+  let h="<tr><th>"+th.name+"</th><th>"+th.arrival+"</th><th>"+th.burst+"</th><th>"+th.priority+"</th><th>"+th.first+"</th><th>"+th.finish+"</th><th>"+th.tat+"</th><th>"+th.wait+"</th><th>"+th.resp+"</th><th>"+th.slow+"</th></tr>";
+  for(const r of result.rows){
+    h+='<tr><td><span class="dot" style="background:'+colorOf(r.idx)+'"></span><b>'+escapeHtml(r.name)+"</b></td><td>"+r.arrival+"</td><td>"+r.burst+"</td><td>"+r.priority+"</td><td>"+r.first+"</td><td>"+r.finish+"</td><td>"+r.tat+"</td><td>"+r.wait+"</td><td>"+r.resp+"</td><td>"+fmt(r.slow)+"×</td></tr>";
+  }
+  h+='<tr><td colspan="6"><b>'+(lang==="ar"?"المتوسط":"Average")+"</b></td><td class='best'>"+fmt(result.avgTat)+"</td><td class='best'>"+fmt(result.avgWait)+"</td><td class='best'>"+fmt(result.avgResp)+"</td><td></td></tr>";
+  $("resultTable").innerHTML=h;
+  renderPlayback();
+}
+function stateAt(time){
+  if(!result)return{running:null,ready:[],done:0};
+  const seg=result.segments.find(s=>time>=s.start&&time<s.end);
+  const executed={};
+  for(const s of result.segments){if(s.idx>=0){const upto=Math.min(time,s.end);if(upto>s.start)executed[s.idx]=(executed[s.idx]||0)+(upto-s.start);}}
+  const readyIdx=[];let done=0;
+  procs.forEach((p,i)=>{
+    const ex=executed[i]||0;
+    if(ex>=p.burst)done++;
+    else if(p.arrival<=time&&!(seg&&seg.idx===i))readyIdx.push(i);
+  });
+  const nextStart=i=>{const f=result.segments.find(x=>x.idx===i&&x.end>time);return f?f.start:Infinity;};
+  readyIdx.sort((a,b)=>nextStart(a)-nextStart(b)||a-b);
+  return{seg,ready:readyIdx.map(i=>procs[i].name),done};
+}
+function renderPlayback(){
+  if(!result)return;
+  const st=stateAt(cursor);
+  $("clockPill").textContent=t().clock+" = "+cursor+" / "+result.makespan;
+  let runTxt;
+  if(cursor>=result.makespan)runTxt="✅ "+t().doneAll;
+  else if(!st.seg||st.seg.name==="IDLE")runTxt="💤 "+t().idleNow;
+  else if(st.seg.name==="CS")runTxt="🔀 "+t().csNow;
+  else runTxt="🖥️ "+t().running+": "+st.seg.name;
+  $("runningPill").textContent=runTxt;
+  $("readyQueue").innerHTML=st.ready.length
+    ?st.ready.map(n=>{const i=procs.findIndex(p=>p.name===n);return '<span class="qchip"><span class="dot" style="background:'+colorOf(i)+'"></span>'+escapeHtml(n)+"</span>";}).join("")
+    :'<span class="hint" style="margin:0">'+escapeHtml(t().noneReady)+"</span>";
+  const scrub=$("scrub");scrub.max=result.makespan;if(document.activeElement!==scrub)scrub.value=cursor;
+  $("playBtn").textContent=playing?t().pause:t().play;
+}
+function renderCompare(){
+  if(!result){$("compareTable").innerHTML="";$("verdict").innerHTML="";return;}
+  const th=t().th,k=t().kpi;
+  const sorted=[...comparison].sort((a,b)=>a.avgWait-b.avgWait||a.avgTat-b.avgTat);
+  const bestWait=Math.min(...comparison.map(r=>r.avgWait));
+  const bestResp=Math.min(...comparison.map(r=>r.avgResp));
+  const bestSwitch=Math.min(...comparison.map(r=>r.switches));
+  const bestMake=Math.min(...comparison.map(r=>r.makespan));
+  const bestUtil=Math.max(...comparison.map(r=>r.util));
+  const bestSlow=Math.min(...comparison.map(r=>r.maxSlow));
+  let h="<tr><th>#</th><th>"+th.algo+"</th><th>"+k.wait+"</th><th>"+k.tat+"</th><th>"+k.resp+"</th><th>"+k.switches+"</th><th>"+k.make+"</th><th>"+k.util+"</th><th>"+k.slow+"</th></tr>";
+  sorted.forEach((r,i)=>{
+    const rank=1+sorted.filter(x=>x.avgWait<r.avgWait-1e-9).length;
+    const cell=(v,best,dec,suf)=>{const isBest=Math.abs(v-best)<1e-9;
+      return '<td class="'+(isBest?"best":"")+'">'+(isBest?"★ ":"")+fmt(v,dec)+(suf||"")+"</td>";};
+    h+='<tr class="'+(r.algo===algo?"bestrow":"")+'"><td>'+rank+"</td><td style='text-align:start'><b>"+escapeHtml(t().algos[r.algo])+"</b>"
+      +(r.algo===algo?' <span class="pill">'+(lang==="ar"?"المختارة":"selected")+"</span>":"")+"</td>"
+      +cell(r.avgWait,bestWait,2)+cell(r.avgTat,Math.min(...comparison.map(x=>x.avgTat)),2)
+      +cell(r.avgResp,bestResp,2)+cell(r.switches,bestSwitch,0)
+      +cell(r.makespan,bestMake,0)+cell(r.util*100,bestUtil*100,1,"%")+cell(r.maxSlow,bestSlow,2,"×")+"</tr>";
+  });
+  $("compareTable").innerHTML=h;
+  const winners=comparison.filter(r=>Math.abs(r.avgWait-bestWait)<1e-9);
+  const respWinners=comparison.filter(r=>Math.abs(r.avgResp-bestResp)<1e-9);
+  const names=list=>list.map(r=>"<b>"+escapeHtml(t().algos[r.algo])+"</b>").join(lang==="ar"?" و":" and ");
+  $("verdict").innerHTML=lang==="ar"
+    ?"🏆 على عملياتك الحالية: أقل متوسط انتظار مع "+names(winners)+" ("+fmt(bestWait)+" وحدة)، وأسرع استجابة أولى مع "+names(respWinners)+" ("+fmt(bestResp)+" وحدة). لا توجد خوارزمية أفضل دائماً — غيّر العمليات أو الكمّ وستتغير النتيجة، وهذه هي المفاضلة الحقيقية في أنظمة التشغيل."
+    :"🏆 On your current processes: lowest average waiting with "+names(winners)+" ("+fmt(bestWait)+" units), fastest first response with "+names(respWinners)+" ("+fmt(bestResp)+" units). No algorithm wins always — change the processes or quantum and the winner changes; that is the real OS trade-off.";
+}
+function readSaved(){
+  let saved=[];try{saved=JSON.parse(localStorage.getItem("cpuSchedScenarios")||"[]");}catch(e){}
+  if(!Array.isArray(saved))return[];
+  return saved.filter(x=>x&&typeof x==="object"&&typeof x.name==="string"&&Array.isArray(x.processes));
+}
+function renderSaved(){
+  const saved=readSaved();
+  if(!saved.length){$("savedList").innerHTML='<span class="hint">'+escapeHtml(t().noSaved)+"</span>";return;}
+  $("savedList").innerHTML="<b style='font-size:13.5px'>"+escapeHtml(t().saved)+":</b> "+saved.map((s,i)=>
+    '<span class="qchip">'+escapeHtml(s.name)+' <button type="button" class="btn small" data-load="'+i+'" aria-label="'+escapeHtml(t().load+" "+s.name)+'">'+escapeHtml(t().load)+'</button> <button type="button" class="btn small danger" data-delsaved="'+i+'" aria-label="'+escapeHtml(t().del+" "+s.name)+'">✕</button></span>').join(" ");
+}
+function refresh(reason){
+  const ok=computeAll();
+  if(!ok&&typeof stopPlay==="function"&&playing)stopPlay();
+  renderAlgos();renderDashboard();renderGantt();renderCompare();
+  requestAnimationFrame(renderCharts);
+  if(reason)logEvent(reason);
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.title=lang==="ar"?"مختبر جدولة المعالج | CPU Scheduling Lab — المبرمج مرتضى":"CPU Scheduling Lab | مختبر جدولة المعالج — Programmer Mortada";
+  document.querySelectorAll("[data-i]").forEach(el=>{const v=t()[el.dataset.i];if(typeof v==="string")el.textContent=v;});
+  $("langBtn").textContent=lang==="ar"?"English":"العربية";
+  $("addProc").textContent=t().addProc;
+  $("exportCsv").textContent=t().exportCsv;
+  $("exportJson").textContent=t().exportJson;
+  $("saveScenario").textContent=t().saveScenario;
+  $("stepBtn").textContent=t().step;
+  $("resetBtn").textContent=t().reset;
+  $("sabIn").placeholder=t().sabPh;
+  document.querySelector(".dash").setAttribute("aria-label",t().dashTitle);
+  $("algos").setAttribute("aria-label",t().algoTitle);
+  $("sabClose").setAttribute("aria-label",lang==="ar"?"إغلاق":"Close");
+  $("sabIn").setAttribute("aria-label",lang==="ar"?"اكتب سؤالك لصابونة":"Type your question for Sabouna");
+  $("learnBody").innerHTML=t().learn;
+  renderPresets();renderProcTable();renderSaved();
+  if(typeof renderQuick==="function")renderQuick();
+  refresh();
+}
+function download(name,content,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain;charset=utf-8"}));
+  a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function splitCsvLine(line){
+  const out=[];let cur="",quoted=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(quoted){
+      if(ch==='"'){if(line[i+1]==='"'){cur+='"';i++;}else quoted=false;}
+      else cur+=ch;
+    }else if(ch==='"'&&cur.trim()===""){quoted=true;cur="";}
+    else if(ch===","||ch===";"||ch==="\t"){out.push(cur.trim());cur="";}
+    else cur+=ch;
+  }
+  out.push(cur.trim());return out;
+}
+function parseCsv(text){
+  const lines=String(text).replace(/^\uFEFF/,"").split(/\r?\n/);
+  const out=[],errors=[];
+  const intRe=/^-?\d+$/;
+  lines.forEach((raw,li)=>{
+    const line=raw.trim();if(!line)return;
+    const parts=splitCsvLine(line);
+    const joined=parts.join(" ").toLowerCase();
+    if(out.length===0&&errors.length===0&&/(name|process|proc|arrival|burst|priority|العملية|الوصول|الانفجار|الأولوية)/.test(joined)&&!intRe.test(parts[1]||""))return;
+    if(parts.length<3||parts.length>4){errors.push(li+1);return;}
+    const nums=parts.slice(1);
+    if(nums.length===3&&nums[2]==="")nums[2]="3";
+    if(!nums.every(n=>intRe.test(n))){errors.push(li+1);return;}
+    out.push({name:parts[0],arrival:parseInt(nums[0],10),burst:parseInt(nums[1],10),
+      priority:nums.length>2?parseInt(nums[2],10):3});
+  });
+  return{procs:out,errors};
+}
+</script>
+<script>
+"use strict";
+$("algos").addEventListener("click",e=>{const b=e.target.closest("[data-algo]");if(!b)return;
+  algo=b.dataset.algo;cursor=0;stopPlay();
+  refresh((lang==="ar"?"الخوارزمية: ":"Algorithm: ")+t().algos[algo]);});
+$("presets").addEventListener("click",e=>{const b=e.target.closest("[data-preset]");if(!b)return;
+  procs=PRESETS[b.dataset.preset].map(p=>({...p}));cursor=0;stopPlay();
+  algo={textbook:"srtf",convoy:"fcfs",interactive:"mlfq",starvation:"prio_p"}[b.dataset.preset]||algo;
+  renderProcTable();
+  refresh((lang==="ar"?"مثال بداية: ":"Starter example: ")+t().presets[b.dataset.preset]);});
+$("procTable").addEventListener("input",e=>{
+  const inp=e.target.closest("input[data-f]");if(!inp)return;
+  const i=+inp.dataset.i,f=inp.dataset.f;
+  procs[i][f]=f==="name"?inp.value:(inp.value.trim()===""?NaN:Number(inp.value));
+  refresh();
+});
+$("procTable").addEventListener("click",e=>{
+  const b=e.target.closest("[data-del]");if(!b)return;
+  const removed=procs.splice(+b.dataset.del,1)[0];cursor=0;renderProcTable();
+  refresh((lang==="ar"?"حُذفت العملية ":"Removed process ")+(removed?removed.name:""));
+});
+$("addProc").onclick=()=>{
+  if(procs.length>=50){$("procErr").textContent=lang==="ar"?"الحد الأقصى 50 عملية.":"Maximum 50 processes.";return;}
+  let n=procs.length+1;const names=new Set(procs.map(p=>p.name.toLowerCase()));
+  while(names.has(("P"+n).toLowerCase()))n++;
+  procs.push({name:"P"+n,arrival:0,burst:5,priority:3});renderProcTable();
+  refresh((lang==="ar"?"أُضيفت عملية P":"Added process P")+n);
+};
+["quantum","csTime","aging","boost"].forEach(id=>{
+  $(id).addEventListener("input",()=>{cursor=0;refresh();});
+  $(id).addEventListener("change",()=>{const c=cfg();
+    $("quantum").value=c.quantum;$("csTime").value=c.cs;$("aging").value=c.aging;$("boost").value=c.boost;refresh();});
+});
+$("csvFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];e.target.value="";if(!file)return;
+  try{
+    if(file.size>1048576){$("procErr").textContent=lang==="ar"?"الملف أكبر من 1MB.":"File larger than 1MB.";return;}
+    const text=await file.text();const parsed=parseCsv(text);
+    if(parsed.errors.length){$("procErr").textContent=(lang==="ar"?"أسطر CSV غير صالحة (لم يُستورد شيء): ":"Invalid CSV lines (nothing imported): ")+parsed.errors.join(", ");
+      logEvent(lang==="ar"?"فشل استيراد CSV":"CSV import failed");return;}
+    const err=validate(parsed.procs);
+    if(err){$("procErr").textContent=(lang==="ar"?"ملف CSV غير صالح: ":"Invalid CSV: ")+err;logEvent(lang==="ar"?"فشل استيراد CSV":"CSV import failed");return;}
+    procs=parsed.procs;cursor=0;stopPlay();renderProcTable();
+    refresh((lang==="ar"?"استُوردت ":"Imported ")+parsed.procs.length+(lang==="ar"?" عملية من CSV":" processes from CSV"));
+  }catch(err){$("procErr").textContent=lang==="ar"?"تعذّرت قراءة الملف.":"Could not read the file.";}
+});
+$("exportCsv").onclick=()=>{
+  if(!result){$("procErr").textContent=lang==="ar"?"أصلح بيانات العمليات أولاً ثم صدّر.":"Fix the process data first, then export.";return;}
+  const cell=v=>{let x=String(v);if(/^[=+\-@]/.test(x))x="'"+x;
+    return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;};
+  const head="algorithm,process,arrival,burst,priority,first_run,finish,turnaround,waiting,response,slowdown";
+  const lines=result.rows.map(r=>[algo,r.name,r.arrival,r.burst,r.priority,r.first,r.finish,r.tat,r.wait,r.resp,fmt(r.slow,4)].map(cell).join(","));
+  download("cpu-scheduling-"+algo+"-results.csv","\uFEFF"+head+"\n"+lines.join("\n"),"text/csv;charset=utf-8");
+  logEvent(lang==="ar"?"صُدّرت النتائج CSV":"Results exported as CSV");
+};
+$("exportJson").onclick=()=>{
+  const payload={project:"cpu-scheduling-lab",credit:"Programmer Mortada / المبرمج مرتضى",algorithm:algo,config:cfg(),processes:procs,
+    result:result?{avgWait:result.avgWait,avgTurnaround:result.avgTat,avgResponse:result.avgResp,makespan:result.makespan,contextSwitches:result.switches,utilization:result.util,segments:result.segments,rows:result.rows}:null,
+    comparison:comparison.map(r=>({algorithm:r.algo,avgWait:r.avgWait,avgTurnaround:r.avgTat,avgResponse:r.avgResp,contextSwitches:r.switches,makespan:r.makespan}))};
+  download("cpu-scheduling-scenario.json",JSON.stringify(payload,null,2),"application/json");
+  logEvent(lang==="ar"?"صُدّر السيناريو JSON":"Scenario exported as JSON");
+};
+$("saveScenario").onclick=()=>{
+  const err=validate(procs);if(err){$("procErr").textContent=err;return;}
+  const saved=readSaved();
+  const stamp=new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const name=(lang==="ar"?"سيناريو ":"Scenario ")+stamp+" · "+SHORT[algo]+" · "+procs.length+(lang==="ar"?" عمليات":" proc");
+  saved.push({name,algo,config:cfg(),processes:procs.map(p=>({...p}))});
+  try{localStorage.setItem("cpuSchedScenarios",JSON.stringify(saved));}
+  catch(e){$("procErr").textContent=lang==="ar"?"تعذّر الحفظ: تخزين المتصفح ممتلئ أو محظور.":"Save failed: browser storage full or blocked.";return;}
+  renderSaved();logEvent((lang==="ar"?"حُفظ السيناريو: ":"Saved scenario: ")+name);
+};
+$("savedList").addEventListener("click",e=>{
+  const saved=readSaved();
+  const load=e.target.closest("[data-load]"),del=e.target.closest("[data-delsaved]");
+  if(load&&saved[+load.dataset.load]){
+    const s=saved[+load.dataset.load];
+    const clean=s.processes.map(p=>({name:String(p&&p.name||""),arrival:p&&p.arrival,burst:p&&p.burst,priority:p&&p.priority}));
+    const verr=validate(clean);
+    if(verr){$("procErr").textContent=(lang==="ar"?"سيناريو محفوظ تالف: ":"Corrupt saved scenario: ")+verr;return;}
+    procs=clean;algo=ALGOS.includes(s.algo)?s.algo:"fcfs";stopPlay();
+    if(s.config){$("quantum").value=s.config.quantum;$("csTime").value=s.config.cs;$("aging").value=s.config.aging;$("boost").value=s.config.boost;}
+    cursor=0;renderProcTable();refresh((lang==="ar"?"حُمّل السيناريو: ":"Loaded scenario: ")+s.name);
+  }
+  if(del&&saved[+del.dataset.delsaved]){
+    const removed=saved.splice(+del.dataset.delsaved,1)[0];
+    try{localStorage.setItem("cpuSchedScenarios",JSON.stringify(saved));}
+    catch(err){$("procErr").textContent=lang==="ar"?"تعذّر حذف السيناريو من التخزين.":"Could not delete the scenario from storage.";return;}
+    renderSaved();logEvent((lang==="ar"?"حُذف السيناريو: ":"Deleted scenario: ")+removed.name);
+  }
+});
+function stopPlay(){playing=false;if(playTimer){clearInterval(playTimer);playTimer=null;}renderPlayback();}
+$("playBtn").onclick=()=>{
+  if(playing){stopPlay();return;}
+  if(!result)return;
+  if(cursor>=result.makespan)cursor=0;
+  playing=true;renderPlayback();renderGantt();
+  const stepSize=Math.max(1,Math.ceil(result.makespan/140));
+  playTimer=setInterval(()=>{
+    if(!result){stopPlay();return;}
+    cursor+=stepSize;
+    if(cursor>=result.makespan){cursor=result.makespan;renderGantt();stopPlay();logEvent(lang==="ar"?"اكتمل التشغيل حتى النهاية":"Playback reached the end");return;}
+    renderGantt();
+  },420);
+};
+$("stepBtn").onclick=()=>{if(!result)return;stopPlay();cursor=Math.min(result.makespan,cursor+1);renderGantt();};
+$("resetBtn").onclick=()=>{stopPlay();cursor=0;renderGantt();};
+$("scrub").addEventListener("input",e=>{stopPlay();cursor=+e.target.value;renderGantt();});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;
+  document.querySelectorAll(".tab").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b?"true":"false");});
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===b.dataset.pane));
+  requestAnimationFrame(renderCharts);});
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("cpuSchedLang",lang);}catch(e){}
+  applyLang();logEvent(lang==="ar"?"اللغة: عربي":"Language: English");};
+let resizeTimer=null;
+window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderCharts,160);});
+applyLang();
+logEvent(lang==="ar"?"بدأ المختبر بمثال الكتاب الجامعي — عدّل أي رقم وستُحسب النتائج فوراً":"Lab started with the textbook example — edit any number for instant results");
+</script>
+<script>
+"use strict";
+/* Sabouna AI assistant: local project knowledge + live data; general questions via Sabouna site */
+const sabHistory=[];
+function sabMsg(text,who){
+  const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+  $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;
+}
+function renderQuick(){
+  $("sabQuick").innerHTML="";
+  t().quick.forEach(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;b.onclick=()=>sabAsk(q);$("sabQuick").appendChild(b);});
+}
+function localAnswer(q){
+  const s=q.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");const ar=lang==="ar";
+  const has=(...ws)=>ws.some(w=>s.includes(w));
+  const winner=comparison.length?[...comparison].sort((a,b)=>a.avgWait-b.avgWait)[0]:null;
+  const respWinner=comparison.length?[...comparison].sort((a,b)=>a.avgResp-b.avgResp)[0]:null;
+  const winNames=key=>comparison.filter(r=>Math.abs(r[key]-Math.min(...comparison.map(x=>x[key])))<1e-9).map(r=>t().algos[r.algo]).join(ar?" و":" and ");
+  if(has("ما هذا","شنو هذا","what is this")||(has("المشروع","project")&&has("ما","شنو","what","explain","اشرح")&&!has("أفضل","best","استخدم","use")))
+    return ar?"هذا مختبر جدولة المعالج: تدخل عملياتك (وصول وانفجار وأولوية)، فيحسب بدقة سبع خوارزميات جدولة (FCFS وSJF وSRTF والأولوية بنوعيها وRound Robin وMLFQ)، ويرسم مخطط Gantt متحركاً ولوحة تحكم ومقارنة كاملة على نفس البيانات. كل شيء في متصفحك."
+             :"This is the CPU Scheduling Lab: enter your processes (arrival, burst, priority) and it computes seven scheduling algorithms exactly (FCFS, SJF, SRTF, both priority forms, Round Robin, MLFQ), with an animated Gantt chart, dashboard and full comparison on the same data. Everything runs in your browser.";
+  if(has("أفضل","best","which algorithm","أي خوارزمية")){
+    if(!winner)return ar?"أصلح بيانات العمليات أولاً ثم اسألني وسأحسب الأفضل على أرقامك.":"Fix the process data first, then ask me and I will compute the winner on your numbers.";
+    return ar?("على عملياتك الحالية ("+procs.length+" عمليات): أقل متوسط انتظار مع "+winNames("avgWait")+" ("+fmt(winner.avgWait)+" وحدة)، وأسرع استجابة مع "+winNames("avgResp")+" ("+fmt(respWinner.avgResp)+" وحدة). الخوارزمية المختارة الآن "+t().algos[algo]+" بمتوسط انتظار "+fmt(result.avgWait)+" و"+result.switches+" تبديل سياق.")
+             :("On your current processes ("+procs.length+"): lowest average waiting with "+winNames("avgWait")+" ("+fmt(winner.avgWait)+" units), fastest response with "+winNames("avgResp")+" ("+fmt(respWinner.avgResp)+" units). Currently selected: "+t().algos[algo]+" with average waiting "+fmt(result.avgWait)+" and "+result.switches+" context switches.");
+  }
+  if(has("من صنع","من طور","من طوّر","طوّرك","طورك","صنعك","who made","who built","who developed","who created","المبرمج","mortada","مرتضى"))
+    return ar?"صنعني وطوّرني المبرمج مرتضى، وهذا المشروع أيضاً من صنعه. 🔴":"I was made and developed by Programmer Mortada, and so was this project. 🔴";
+  if(has("اسمك","your name","من أنت","من انت","who are you"))
+    return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I am Sabouna AI 🔴 your assistant inside this project.";
+  if(has("خصوصية","privacy","خادم","server","بياناتي تروح","upload"))
+    return ar?"عملياتك وحساباتك وسيناريوهاتك المحفوظة كلها محلية في متصفحك ولا تُرسل لأي خادم. فقط أسئلتك العامة لي (خارج المشروع) تُرسل لخادم صابونة للإجابة."
+             :"Your processes, computations and saved scenarios are all local in your browser and never sent to a server. Only general questions to me (outside the project) go to the Sabouna server for an answer.";
+  if(has("كم","how much","متوسط الانتظار","average waiting","بياناتي","my data","نتيجتي","my result")){
+    if(!result)return ar?"لا توجد نتيجة صالحة حالياً — راجع رسالة الخطأ تحت جدول العمليات.":"No valid result right now — check the error under the process table.";
+    const worst=result.rows.reduce((a,b)=>b.wait>a.wait?b:a,result.rows[0]);
+    return ar?("بياناتك الحالية فعلاً مع "+t().algos[algo]+": متوسط الانتظار "+fmt(result.avgWait)+"، متوسط الإنجاز "+fmt(result.avgTat)+"، متوسط الاستجابة "+fmt(result.avgResp)+"، زمن الإنهاء الكلي "+result.makespan+"، استغلال المعالج "+fmt(result.util*100,1)+"٪، "+result.switches+" تبديل سياق، وأطول انتظار للعملية "+worst.name+" ("+worst.wait+" وحدة).")
+             :("Your current real data with "+t().algos[algo]+": average waiting "+fmt(result.avgWait)+", average turnaround "+fmt(result.avgTat)+", average response "+fmt(result.avgResp)+", makespan "+result.makespan+", CPU utilization "+fmt(result.util*100,1)+"%, "+result.switches+" context switches, longest wait "+worst.name+" ("+worst.wait+" units).");
+  }
+  if(has("round robin","راوند روبن","الكم","quantum")){
+    const rr=comparison.find(r=>r.algo==="rr");
+    return ar?("Round Robin يعطي كل عملية كمّاً زمنياً ثم يعيدها لآخر الطابور. كمّك الحالي "+cfg().quantum+(rr?("، وعلى عملياتك يعطي متوسط انتظار "+fmt(rr.avgWait)+" ومتوسط استجابة "+fmt(rr.avgResp)+" و"+rr.switches+" تبديل سياق"):"")+". كمّ أصغر يعني استجابة أولى أسرع لكن تبديلات أكثر؛ جرّب تغيير الكمّ وراقب لوحة التحكم. الواصل الجديد يدخل الطابور قبل من انتهى كمّه.")
+             :("Round Robin gives each process one quantum then returns it to the queue tail. Your current quantum is "+cfg().quantum+(rr?(", and on your processes it gives average waiting "+fmt(rr.avgWait)+", average response "+fmt(rr.avgResp)+" and "+rr.switches+" context switches"):"")+". Smaller means faster first response but more switches; change the quantum and watch the dashboard. New arrivals join before the quantum-expired process.");
+  }
+  if(has("تجويع","starvation","قافلة","convoy"))
+    return ar?"التجويع Starvation: عملية تنتظر طويلاً لأن غيرها يتقدم عليها دائماً (أقصر أو أهم). علاجه التقادم Aging — أولوية المنتظر تتحسن مع الزمن — أو MLFQ مع تعزيز دوري، أو Round Robin الذي يضمن لكل عملية دوراً. تأثير القافلة عكسه تقريباً: عملية طويلة أولاً في FCFS تُعطّل القصيرة خلفها. جرّب مثالي «تأثير القافلة» و«خطر التجويع» فوق الجدول."
+             :"Starvation: a process waits very long because others always jump ahead (shorter or more important). Cures: aging (waiting improves priority), MLFQ with periodic boost, or Round Robin guaranteeing turns. The convoy effect is near-opposite: a long job first in FCFS stalls short ones behind it. Try the Convoy and Starvation-risk examples above the table.";
+  if(has("fcfs","sjf","srtf","mlfq","اولويه","priority")){
+    let named=null;
+    if(has("srtf"))named="srtf";
+    else if(has("sjf"))named="sjf";
+    else if(has("fcfs"))named="fcfs";
+    else if(has("mlfq"))named="mlfq";
+    else if(has("اولويه","priority"))named=has("بلا مقاطعه","non-preemptive","non preemptive")?"prio_np":has("بمقاطعه","preemptive")?"prio_p":(algo==="prio_np"||algo==="prio_p"?algo:"prio_p");
+    const target=named||algo;
+    return t().algoDesc[target];
+  }
+  if(has("استخدم","شلون","how to use","how do i use","ابدا","how to start","طريقه الاستخدام"))
+    return ar?"١) عدّل عملياتك في الجدول أو استورد CSV أو اختر مثال بداية. ٢) اختر الخوارزمية واضبط الكمّ وكلفة التبديل والتقادم. ٣) اقرأ لوحة التحكم والرسوم. ٤) شغّل مخطط Gantt أو حرّك المنزلق لترى طابور الجاهزية. ٥) قارن الخوارزميات السبع في تبويب المقارنة، ثم صدّر النتائج أو احفظ السيناريو."
+             :"1) Edit your processes, import CSV, or pick a starter example. 2) Choose the algorithm and tune quantum, switch cost and aging. 3) Read the dashboard and charts. 4) Play the Gantt or scrub to see the ready queue. 5) Compare all seven algorithms in the comparison tab, then export results or save the scenario.";
+  return null;
+}
+async function sabAsk(q){
+  q=String(q||"").trim();if(!q)return;
+  sabMsg(q,"me");
+  const local=localAnswer(q);
+  if(local){sabMsg(local,"bot");return;}
+  const wait=sabMsg(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…","bot");
+  wait.innerHTML='<span class="spin"></span> '+(lang==="ar"?"صابونة تفكّر…":"Sabouna is thinking…");
+  try{
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),30000);
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+      method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+      body:JSON.stringify({message:q,project:"cpu-scheduling-lab",lang:lang,history:sabHistory.slice(-10)})});
+    clearTimeout(timer);
+    const data=await res.json().catch(()=>({}));
+    const reply=data.reply||data.error||(lang==="ar"?"عذراً، خدمة صابونة العامة غير متاحة حالياً. أسئلة المشروع وبياناتك أجيب عنها هنا محلياً.":"Sorry, the general Sabouna service is unavailable right now. Project and data questions I answer locally here.");
+    wait.textContent=reply;
+    if(data.reply){sabHistory.push({role:"user",content:q},{role:"assistant",content:reply});}
+  }catch(e){
+    wait.textContent=lang==="ar"?"عذراً، تعذّر الاتصال بخادم صابونة حالياً. أسئلة المشروع وبياناتك أجيب عنها هنا محلياً دون اتصال.":"Sorry, I could not reach the Sabouna server right now. Project and data questions I answer locally here, offline.";
+  }
+  $("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;
+}
+function setSab(open){const p=$("sabPanel");p.classList.toggle("open",open);$("sabBtn").setAttribute("aria-expanded",open?"true":"false");
+  if(open&&!$("sabMsgs").children.length)sabMsg(t().sabHello,"bot");
+  if(open&&window.matchMedia&&matchMedia("(pointer:fine)").matches)$("sabIn").focus();
+  if(!open)$("sabBtn").focus();}
+$("sabBtn").onclick=()=>setSab(!$("sabPanel").classList.contains("open"));
+$("sabClose").onclick=()=>setSab(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))setSab(false);});
+$("sabForm").onsubmit=e=>{e.preventDefault();const v=$("sabIn").value;$("sabIn").value="";sabAsk(v);};
+/* Eyes follow pointer/touch for real */
+function moveEyes(x,y){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const r=$("sabBtn").getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const dx=x-cx,dy=y-cy;const d=Math.hypot(dx,dy)||1;const m=Math.min(3.2,d/40);
+  document.querySelectorAll(".pupil").forEach(p=>{p.style.transform="translate("+(dx/d*m)+"px,"+(dy/d*m)+"px)";});}
+document.addEventListener("pointermove",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+document.addEventListener("pointerdown",e=>moveEyes(e.clientX,e.clientY),{passive:true});
+document.addEventListener("touchmove",e=>{if(e.touches[0])moveEyes(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
+renderQuick();
+</script>
+</body>
+</html>
