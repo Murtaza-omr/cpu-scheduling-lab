@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1026"/><stop offset=".55" stop-color="#155e75"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs>
+<rect width="1200" height="300" fill="url(#g)"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<rect x="700" y="70" width="130" height="52" rx="10" fill="#22d3ee"/><text x="765" y="103" font-size="24" font-weight="bold" fill="#0b1026" text-anchor="middle">P1</text>
+<rect x="836" y="70" width="80" height="52" rx="10" fill="#a78bfa"/><text x="876" y="103" font-size="24" font-weight="bold" fill="#0b1026" text-anchor="middle">P2</text>
+<rect x="922" y="70" width="60" height="52" rx="10" fill="#34d399"/><text x="952" y="103" font-size="24" font-weight="bold" fill="#0b1026" text-anchor="middle">P5</text>
+<rect x="988" y="70" width="110" height="52" rx="10" fill="#fbbf24"/><text x="1043" y="103" font-size="24" font-weight="bold" fill="#0b1026" text-anchor="middle">P4</text>
+<rect x="700" y="140" width="180" height="52" rx="10" fill="#22d3ee" opacity=".75"/><text x="790" y="173" font-size="24" font-weight="bold" fill="#0b1026" text-anchor="middle">P1</text>
+<rect x="886" y="140" width="212" height="52" rx="10" fill="#f472b6"/><text x="992" y="173" font-size="24" font-weight="bold" fill="#0b1026" text-anchor="middle">P3</text>
+<text x="700" y="235" font-size="20" fill="#cbd5e1">FCFS · SJF · SRTF · Priority · RR · MLFQ</text>
+<text x="60" y="110" font-size="52" font-weight="bold" fill="#ffffff">CPU Scheduling Lab</text>
+<text x="60" y="162" font-size="30" fill="#a5f3fc">مختبر جدولة المعالج</text>
+<text x="60" y="215" font-size="23" fill="#e2e8f0">Programmer Mortada · المبرمج مرتضى</text>
+</g>
+<circle cx="1120" cy="52" r="26" fill="#ef4444"/>
+<circle cx="1111" cy="48" r="6.5" fill="#fff"/><circle cx="1129" cy="48" r="6.5" fill="#fff"/>
+<circle cx="1111" cy="49" r="3" fill="#111"/><circle cx="1129" cy="49" r="3" fill="#111"/>
+</svg>
