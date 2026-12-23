@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مختبر جدولة المعالج | CPU Scheduling Lab — المبرمج مرتضى</title>
-<meta name="description" content="مختبر جدولة معالج حقيقي بالمتصفح: FCFS وSJF وSRTF والأولوية وRound Robin وMLFQ على عملياتك، مع مخطط Gantt متحرك ولوحة تحكم ومقارنة كاملة. A real in-browser CPU scheduling lab by Programmer Mortada.">
+<title>مختبر جدولة المعالج | CPU Scheduling Lab — المطور مرتضى</title>
+<meta name="description" content="مختبر جدولة معالج حقيقي بالمتصفح: FCFS وSJF وSRTF والأولوية وRound Robin وMLFQ على عملياتك، مع مخطط Gantt متحرك ولوحة تحكم ومقارنة كاملة. A real in-browser CPU scheduling lab by Developer Mortada.">
 <style>
 :root{--bg:#070b1d;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.13);--txt:#eef2ff;--mut:#9aa7c7;--acc:#22d3ee;--acc2:#a78bfa;--acc3:#34d399;--warn:#fbbf24;--bad:#f87171}
 *{box-sizing:border-box}
@@ -242,7 +242,7 @@ let procs=[
 let algo="srtf", cursor=0, playing=false, playTimer=null;
 let result=null, comparison=[];
 const T={
-ar:{title:"مختبر جدولة المعالج",subtitle:"هندسة كمبيوتر · أنظمة تشغيل",credit:"المبرمج مرتضى",field:"هندسة الكمبيوتر",
+ar:{title:"مختبر جدولة المعالج",subtitle:"هندسة كمبيوتر · أنظمة تشغيل",credit:"المطور مرتضى",field:"هندسة الكمبيوتر",
 dashTitle:"لوحة التحكم الحية",dashHint:"كل مؤشر محسوب فعلياً من عملياتك والخوارزمية المختارة — غيّر أي رقم وتتحدث اللوحة والرسوم والمخطط فوراً.",
 chartCompare:"متوسط الانتظار لكل خوارزمية (على نفس العمليات)",chartWaiting:"زمن انتظار كل عملية (الخوارزمية المختارة)",
 algoTitle:"خوارزمية الجدولة",algoHint:"سبع خوارزميات حقيقية تُحسب بدقة زمنية صحيحة (وحدات زمن). الأولوية الأصغر رقماً = الأهم. عند التعادل: الوصول الأبكر ثم ترتيب الجدول.",
@@ -275,7 +275,7 @@ saved:"السيناريوهات المحفوظة",load:"تحميل",del:"حذف"
 learn:`<p><b>الانتظار</b> = الإنجاز − الانفجار. <b>الإنجاز Turnaround</b> = زمن الإنهاء − الوصول. <b>الاستجابة</b> = أول تشغيل − الوصول. <b>البطء النسبي Slowdown</b> = الإنجاز ÷ الانفجار (1 = بلا انتظار إطلاقاً). <b>استغلال المعالج</b> = مجموع الانفجارات ÷ زمن الإنهاء الكلي. <b>الإنتاجية</b> = عدد العمليات ÷ زمن الإنهاء.</p>
 <p>قواعد النموذج المعلنة حتى تطابق مقررك: زمن صحيح، انفجار CPU واحد لكل عملية (بلا انتظار إدخال/إخراج)، الأولوية الأصغر أهم، التعادل للوصول الأبكر ثم ترتيب الجدول، وفي Round Robin الواصل الجديد يدخل الطابور قبل من انتهى كمّه. تبديل السياق يُحسب انتقالاً مباشراً بين عمليتين مختلفتين، وكلفته إن ضبطتها تُدخل كقطعة CS حقيقية في المخطط وتدخل في الانتظار.</p>
 <p>الجداول الحقيقية (Linux CFS، Windows) تضيف: انفجارات مجهولة مستقبلاً، حظر إدخال/إخراج، أنوية متعددة، تقارب ذاكرة كاش، وأولويات ديناميكية. هذا المختبر يحسب نموذج الكتب بدقة كاملة على أرقامك أنت — أداة فهم وضبط، لا بديل عن قياس نواة حقيقية.</p>`},
-en:{title:"CPU Scheduling Lab",subtitle:"Computer Engineering · Operating Systems",credit:"Programmer Mortada",field:"Computer Engineering",
+en:{title:"CPU Scheduling Lab",subtitle:"Computer Engineering · Operating Systems",credit:"Developer Mortada",field:"Computer Engineering",
 dashTitle:"Live Dashboard",dashHint:"Every indicator is computed for real from your processes and the selected algorithm — change any number and the dashboard, charts and Gantt update instantly.",
 chartCompare:"Average waiting per algorithm (same processes)",chartWaiting:"Waiting time per process (selected algorithm)",
 algoTitle:"Scheduling algorithm",algoHint:"Seven real algorithms computed in exact integer time units. Lower priority number = more important. Ties: earlier arrival, then table order.",
@@ -707,7 +707,7 @@ function refresh(reason){
 function applyLang(){
   document.documentElement.lang=lang;
   document.documentElement.dir=lang==="ar"?"rtl":"ltr";
-  document.title=lang==="ar"?"مختبر جدولة المعالج | CPU Scheduling Lab — المبرمج مرتضى":"CPU Scheduling Lab | مختبر جدولة المعالج — Programmer Mortada";
+  document.title=lang==="ar"?"مختبر جدولة المعالج | CPU Scheduling Lab — المطور مرتضى":"CPU Scheduling Lab | مختبر جدولة المعالج — Developer Mortada";
   document.querySelectorAll("[data-i]").forEach(el=>{const v=t()[el.dataset.i];if(typeof v==="string")el.textContent=v;});
   $("langBtn").textContent=lang==="ar"?"English":"العربية";
   $("addProc").textContent=t().addProc;
@@ -820,7 +820,7 @@ $("exportCsv").onclick=()=>{
   logEvent(lang==="ar"?"صُدّرت النتائج CSV":"Results exported as CSV");
 };
 $("exportJson").onclick=()=>{
-  const payload={project:"cpu-scheduling-lab",credit:"Programmer Mortada / المبرمج مرتضى",algorithm:algo,config:cfg(),processes:procs,
+  const payload={project:"cpu-scheduling-lab",credit:"Developer Mortada / المطور مرتضى",algorithm:algo,config:cfg(),processes:procs,
     result:result?{avgWait:result.avgWait,avgTurnaround:result.avgTat,avgResponse:result.avgResp,makespan:result.makespan,contextSwitches:result.switches,utilization:result.util,segments:result.segments,rows:result.rows}:null,
     comparison:comparison.map(r=>({algorithm:r.algo,avgWait:r.avgWait,avgTurnaround:r.avgTat,avgResponse:r.avgResp,contextSwitches:r.switches,makespan:r.makespan}))};
   download("cpu-scheduling-scenario.json",JSON.stringify(payload,null,2),"application/json");
@@ -910,7 +910,7 @@ function localAnswer(q){
              :("On your current processes ("+procs.length+"): lowest average waiting with "+winNames("avgWait")+" ("+fmt(winner.avgWait)+" units), fastest response with "+winNames("avgResp")+" ("+fmt(respWinner.avgResp)+" units). Currently selected: "+t().algos[algo]+" with average waiting "+fmt(result.avgWait)+" and "+result.switches+" context switches.");
   }
   if(has("من صنع","من طور","من طوّر","طوّرك","طورك","صنعك","who made","who built","who developed","who created","المبرمج","mortada","مرتضى"))
-    return ar?"صنعني وطوّرني المبرمج مرتضى، وهذا المشروع أيضاً من صنعه. 🔴":"I was made and developed by Programmer Mortada, and so was this project. 🔴";
+    return ar?"صنعني وطوّرني المطور مرتضى، وهذا المشروع أيضاً من صنعه. 🔴":"I was made and developed by Developer Mortada, and so was this project. 🔴";
   if(has("اسمك","your name","من أنت","من انت","who are you"))
     return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I am Sabouna AI 🔴 your assistant inside this project.";
   if(has("خصوصية","privacy","خادم","server","بياناتي تروح","upload"))
